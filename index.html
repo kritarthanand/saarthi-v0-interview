@@ -1,0 +1,1341 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saarthi V0 — Skill Interview</title>
+<style>
+  :root {
+    --bg: #0d0f14;
+    --bg-elev: #14171f;
+    --bg-card: #1a1e28;
+    --border: #2a3040;
+    --border-soft: #1f2532;
+    --text: #e7ebf3;
+    --text-dim: #8a93a6;
+    --text-faint: #5c6478;
+    --accent: #ffb84d;
+    --accent-soft: rgba(255, 184, 77, 0.12);
+    --green: #6ee7b7;
+    --blue: #7aa2f7;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  code, .mono {
+    font-family: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.9em;
+  }
+  a { color: var(--blue); }
+  /* Toolbar */
+  header.toolbar {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(13, 15, 20, 0.92);
+    backdrop-filter: saturate(160%) blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+    display: flex; gap: 16px; align-items: center;
+    flex-wrap: wrap;
+  }
+  .toolbar .title {
+    font-weight: 600;
+    color: var(--text);
+    margin-right: auto;
+  }
+  .toolbar .progress {
+    color: var(--text-dim);
+    font-variant-numeric: tabular-nums;
+    background: var(--bg-elev);
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border-soft);
+    font-size: 13px;
+  }
+  .toolbar .progress strong {
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .toolbar button {
+    background: var(--bg-elev);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background .15s, border-color .15s;
+  }
+  .toolbar button:hover { background: var(--bg-card); border-color: var(--accent); }
+  .toolbar button.primary {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  .toolbar button.primary:hover { background: var(--accent); color: var(--bg); }
+  /* Layout */
+  main {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 32px 24px 96px;
+  }
+  .intro {
+    background: var(--bg-elev);
+    border: 1px solid var(--border-soft);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 32px;
+    color: var(--text-dim);
+    font-size: 14px;
+  }
+  .intro p { margin: 0 0 8px; }
+  .intro p:last-child { margin: 0; }
+  section.s {
+    margin-top: 36px;
+    scroll-margin-top: 70px;
+  }
+  section.s > h2 {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--text);
+    margin: 0 0 4px;
+    display: flex; align-items: baseline; gap: 10px;
+  }
+  section.s > h2 .num {
+    font-family: "JetBrains Mono", monospace;
+    color: var(--text-faint);
+    font-size: 0.7em;
+    font-weight: 500;
+  }
+  section.s > .sub {
+    color: var(--text-faint);
+    font-size: 13px;
+    margin-bottom: 20px;
+  }
+  h3.sub-heading {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-faint);
+    font-weight: 600;
+    margin: 28px 0 12px;
+    border-bottom: 1px solid var(--border-soft);
+    padding-bottom: 6px;
+  }
+  /* Question card */
+  .q {
+    background: var(--bg-card);
+    border: 1px solid var(--border-soft);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    transition: border-color .15s;
+  }
+  .q.answered { border-color: rgba(110, 231, 183, 0.25); }
+  .q .qhead {
+    display: flex; align-items: baseline; gap: 10px;
+    margin-bottom: 8px;
+  }
+  .q .qid {
+    background: var(--bg-elev);
+    color: var(--accent);
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border-soft);
+    flex-shrink: 0;
+  }
+  .q .qtext {
+    color: var(--text);
+    font-weight: 500;
+  }
+  .q .qtext strong { color: var(--accent); font-weight: 600; }
+  .q .opts {
+    color: var(--text-dim);
+    font-size: 14px;
+    margin: 6px 0 10px;
+    padding-left: 4px;
+  }
+  .q .opts ul {
+    margin: 6px 0 0;
+    padding-left: 22px;
+  }
+  .q .opts li { margin: 2px 0; }
+  .q .opts .label-row {
+    color: var(--text);
+    margin-top: 4px;
+  }
+  textarea.ans {
+    width: 100%;
+    min-height: 60px;
+    background: var(--bg-elev);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.5;
+    resize: vertical;
+    transition: border-color .15s;
+  }
+  textarea.ans:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  textarea.ans::placeholder { color: var(--text-faint); }
+  /* TOC */
+  nav.toc {
+    background: var(--bg-elev);
+    border: 1px solid var(--border-soft);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 32px;
+    font-size: 14px;
+  }
+  nav.toc h4 {
+    margin: 0 0 8px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-faint);
+    font-weight: 600;
+  }
+  nav.toc ol {
+    margin: 0;
+    padding-left: 22px;
+    color: var(--text-dim);
+  }
+  nav.toc a {
+    color: var(--text-dim);
+    text-decoration: none;
+  }
+  nav.toc a:hover { color: var(--accent); }
+  nav.toc .done {
+    color: var(--text-faint);
+    font-variant-numeric: tabular-nums;
+    margin-left: 6px;
+    font-size: 12px;
+  }
+  /* Dialog */
+  dialog#export-dlg {
+    background: var(--bg-card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0;
+    width: min(720px, 92vw);
+    max-height: 84vh;
+  }
+  dialog#export-dlg::backdrop {
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(2px);
+  }
+  dialog .dlg-head {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border-soft);
+    display: flex; gap: 12px; align-items: center;
+  }
+  dialog .dlg-head .title { font-weight: 600; margin-right: auto; }
+  dialog .dlg-body { padding: 16px 20px; }
+  dialog textarea {
+    width: 100%;
+    height: 60vh;
+    background: var(--bg-elev);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+    line-height: 1.5;
+    resize: none;
+  }
+  dialog .dlg-actions {
+    display: flex; gap: 10px;
+    padding: 12px 20px 16px;
+    border-top: 1px solid var(--border-soft);
+  }
+  dialog button {
+    background: var(--bg-elev);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 6px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  dialog button:hover { background: var(--bg-card); border-color: var(--accent); }
+  dialog button.primary {
+    background: var(--accent);
+    color: var(--bg);
+    border-color: var(--accent);
+  }
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: var(--green);
+    color: #0c1612;
+    padding: 8px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    transition: opacity .2s;
+    pointer-events: none;
+    z-index: 100;
+  }
+  .toast.show { opacity: 1; }
+  /* Mobile */
+  @media (max-width: 640px) {
+    main { padding: 20px 16px 80px; }
+    header.toolbar { padding: 10px 14px; gap: 10px; }
+    .toolbar .title { font-size: 14px; flex-basis: 100%; }
+    section.s > h2 { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+<header class="toolbar">
+  <div class="title">Saarthi V0 — Skill Interview</div>
+  <div class="progress"><strong id="pct-done">0</strong>/<span id="pct-total">0</span> answered</div>
+  <button id="reset-btn" title="Clear all answers (cannot undo)">Reset all</button>
+  <button id="export-btn" class="primary">Copy answers as Markdown</button>
+</header>
+
+<main>
+  <div class="intro">
+    <p>Deep-dive on the six V0 Skills. Answers save automatically to your browser as you type — you can close this tab and come back.</p>
+    <p>When you're done (or partway), click <strong>Copy answers as Markdown</strong> at the top and paste it back into our chat. Short notes are fine. Skip anything you don't have a strong opinion on.</p>
+  </div>
+
+  <nav class="toc">
+    <h4>Sections</h4>
+    <ol>
+      <li><a href="#s0">Cross-cutting</a> <span class="done mono" data-toc="0"></span></li>
+      <li><a href="#s1">Meal tracking</a> <span class="done mono" data-toc="1"></span></li>
+      <li><a href="#s2">Workout tracking</a> <span class="done mono" data-toc="2"></span></li>
+      <li><a href="#s3">Morning ritual</a> <span class="done mono" data-toc="3"></span></li>
+      <li><a href="#s4">Day planning</a> <span class="done mono" data-toc="4"></span></li>
+      <li><a href="#s5">Evening review</a> <span class="done mono" data-toc="5"></span></li>
+      <li><a href="#s6">Weekly review</a> <span class="done mono" data-toc="6"></span></li>
+      <li><a href="#s7">Free-form</a> <span class="done mono" data-toc="7"></span></li>
+    </ol>
+  </nav>
+
+  <!-- ============ SECTION 0 ============ -->
+  <section class="s" id="s0" data-section="0">
+    <h2><span class="num">0</span> Cross-cutting</h2>
+    <div class="sub">Apply to all skills.</div>
+
+    <div class="q"><div class="qhead"><span class="qid">X1</span><span class="qtext">When Claude confirms an action (logged a meal, saved a plan, etc.), what's the right <strong>brevity</strong>?</span></div>
+      <div class="opts"><ul>
+        <li>(a) Single short sentence: "Logged. 920/1850 cal so far."</li>
+        <li>(b) Slightly more: confirmation + one piece of helpful context.</li>
+        <li>(c) Depends on the skill (specify which gets which).</li>
+      </ul></div>
+      <textarea class="ans" data-id="X1">Depends on the skill. Some should be detailed.</textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">X2</span><span class="qtext">Should Claude ever <strong>push back</strong> on what you say?</span></div>
+      <div class="opts">E.g., "you said no workout, but you logged a walk yesterday — count?" or "you logged this meal 30 min ago, are you sure you ate again?"<ul>
+        <li>(a) Never — log what I say, no challenges.</li>
+        <li>(b) Only on clear duplicate/contradiction.</li>
+        <li>(c) Yes, gently — Claude is here to be a check, not a stenographer.</li>
+      </ul></div>
+      <textarea class="ans" data-id="X2">b</textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">X3</span><span class="qtext">How long does a "carry forward" item live before Claude stops surfacing it?</span></div>
+      <div class="opts"><ul>
+        <li>(a) Until I explicitly resolve it.</li>
+        <li>(b) Until the next weekly review (max 7 days).</li>
+        <li>(c) Until the same morning ritual / evening review cycle ends.</li>
+      </ul></div>
+      <textarea class="ans" data-id="X3">a</textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">X4</span><span class="qtext">If you say "log X" but never finish (e.g., interrupted), what should Claude do on the next message?</span></div>
+      <div class="opts"><ul>
+        <li>(a) Resume the partial log silently.</li>
+        <li>(b) Ask "still want to log that meal?"</li>
+        <li>(c) Drop it — assume you moved on.</li>
+      </ul></div>
+      <textarea class="ans" data-id="X4">b</textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">X5</span><span class="qtext">One phrase or pattern you want Claude to <strong>never</strong> use?</span></div>
+      <div class="opts">Examples: "great job", "you crushed it", "let's optimize", "compliance score".</div>
+      <textarea class="ans" data-id="X5">None</textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">X6</span><span class="qtext">One phrase or pattern you'd find <strong>useful</strong> that you'd want Claude to use deliberately?</span></div>
+      <div class="opts">Examples: "noted", "carrying forward", "compared to last week…"</div>
+      <textarea class="ans" data-id="X6">say jsk -> Jai Shri Krishna</textarea>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 1 — MEAL TRACKING ============ -->
+  <section class="s" id="s1" data-section="1">
+    <h2><span class="num">1</span> Meal tracking</h2>
+
+    <h3 class="sub-heading">Triggers</h3>
+
+    <div class="q"><div class="qhead"><span class="qid">M1</span><span class="qtext">Beyond "log X", what other phrasings should reliably invoke this skill?</span></div>
+      <div class="opts"><ul>
+        <li>"I had X"</li>
+        <li>"Eating X right now"</li>
+        <li>"Add X to today"</li>
+        <li>"What did I eat today?"</li>
+        <li>"What can I eat for dinner?"</li>
+        <li>Other:</li>
+      </ul></div>
+      <textarea class="ans" data-id="M1">All thes look good.</textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">M2</span><span class="qtext">If you say something ambiguous like "chicken bowl", should Claude:</span></div>
+      <div class="opts"><ul>
+        <li>(a) Try to match against your recipe repo first (<code>tandoori chicken</code> etc.)</li>
+        <li>(b) Ask "is this the tandoori chicken recipe or something new?"</li>
+        <li>(c) Log as a manual component and move on</li>
+      </ul></div>
+      <textarea class="ans" data-id="M2">b absolutely, </textarea>
+    </div>
+
+    <h3 class="sub-heading">Logging flow</h3>
+
+    <div class="q"><div class="qhead"><span class="qid">M3</span><span class="qtext">When you log a known recipe by name (e.g., "tandoori chicken"), default servings = ?</span></div>
+      <div class="opts"><ul>
+        <li>(a) Always 1 serving unless I say otherwise.</li>
+        <li>(b) Always ask qty.</li>
+        <li>(c) Infer from context ("two portions of tandoori" → 2).</li>
+      </ul></div>
+      <textarea class="ans" data-id="M3">Always 1 serving if not specified and infer from context otherwise.</textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">M4</span><span class="qtext">When you log something not in the repo (e.g., "had a samosa at the cafe"), what should Claude do?</span></div>
+      <div class="opts"><ul>
+        <li>(a) Estimate macros from general knowledge, log as <code>manual</code>, note "estimated".</li>
+        <li>(b) Ask: "rough cal/protein? I'll save it for next time."</li>
+        <li>(c) Log as text-only, no macros.</li>
+      </ul></div>
+      <textarea class="ans" data-id="M4">yeah ask as follow up, also allow me to upload a picture instead of just text</textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">M5</span><span class="qtext">If Claude estimates macros for an unknown food, should it offer to save it to <code>foods.yaml</code> for next time?</span></div>
+      <div class="opts"><ul>
+        <li>(a) Yes, always offer — I'll say yes/no.</li>
+        <li>(b) Only if I've eaten it twice (or more).</li>
+        <li>(c) No — <code>foods.yaml</code> is hand-edited, don't touch it. Manual macros stay one-off.</li>
+      </ul></div>
+      <textarea class="ans" data-id="M5">yes, offer but can you?</textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">M6</span><span class="qtext">When a meal has multiple things ("chicken bowl + iced coffee + cookie"), should Claude:</span></div>
+      <div class="opts"><ul>
+        <li>(a) Always break into separate components in one meal_log row.</li>
+        <li>(b) Log as one row, free-text component.</li>
+        <li>(c) Ask each time.</li>
+      </ul></div>
+      <textarea class="ans" data-id="M6">a</textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">M7</span><span class="qtext"><strong>Meal labels</strong> (breakfast/lunch/dinner/snack): are these meaningful to you, or noise?</span></div>
+      <div class="opts"><ul>
+        <li>(a) Useful — Claude should infer + confirm.</li>
+        <li>(b) Use them but freeform (could be "late-night", "post-workout", etc.).</li>
+        <li>(c) Skip them — just timestamps.</li>
+      </ul></div>
+      <textarea class="ans" data-id="M7">just timestamps</textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">M8</span><span class="qtext">Drinks: which of these should be logged, and which silently ignored?</span></div>
+      <div class="opts"><ul>
+        <li>Water:</li><li>Coffee (black):</li><li>Coffee with milk/sugar:</li><li>Tea:</li><li>Protein shake:</li><li>Alcohol:</li><li>Soda / juice:</li>
+      </ul></div>
+      <textarea class="ans" data-id="M8">No distinction between food and drink.</textarea>
+    </div>
+
+    <h3 class="sub-heading">Macro awareness</h3>
+
+    <div class="q"><div class="qhead"><span class="qid">M9</span><span class="qtext">When you log a meal, should Claude proactively tell you:</span></div>
+      <div class="opts"><ul>
+        <li>(a) Just confirm: "Logged. 920/1850 cal, 65/120g P."</li>
+        <li>(b) Same + remaining: "…930 cal and 55g P left for today."</li>
+        <li>(c) Same + a vibe check: "…you're behind on protein."</li>
+        <li>(d) Just "logged" — only show macros if I ask.</li>
+      </ul></div>
+      <textarea class="ans" data-id="M9">yes tell, macros for foods logged and then also how much away you are from the full days goal.</textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">M10</span><span class="qtext">When should Claude <strong>warn</strong> about macros (without being annoying)?</span></div>
+      <div class="opts"><ul>
+        <li>When close to calorie cap (e.g., &lt;300 cal left)?</li>
+        <li>When protein is at risk of being missed (e.g., &lt;30g left, and it's already 8pm)?</li>
+        <li>When carbs/fat are skewed (do you even care)?</li>
+        <li>Never, just answer when asked?</li>
+      </ul></div>
+      <textarea class="ans" data-id="M10">no warning needed</textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">M11</span><span class="qtext">If you're over the calorie target mid-day, what should Claude say?</span></div>
+      <div class="opts"><ul>
+        <li>(a) Nothing — just log.</li>
+        <li>(b) Note it neutrally: "you're at 1900 cal, 50 over."</li>
+        <li>(c) Surface it + offer dinner adjustment.</li>
+      </ul></div>
+      <textarea class="ans" data-id="M11">just remind that don't worry, reporting is the only thing that matters. </textarea>
+    </div>
+
+    <h3 class="sub-heading">Recommendations</h3>
+
+    <div class="q"><div class="qhead"><span class="qid">M12</span><span class="qtext">"What can I eat for dinner?" — what should the answer look like?</span></div>
+      <div class="opts"><ul>
+        <li>(a) 1-3 specific recipes from my repo, sized to fit remaining macros.</li>
+        <li>(b) A protein target + a vibe ("you need ~50g P and ~700 cal — chicken bowl works").</li>
+        <li>(c) Don't recommend — I'll decide.</li>
+      </ul></div>
+      <textarea class="ans" data-id="M12">yes, you should give recommendations like eat tandoori chicken + 1 protein bar or eat burrito + 1 protein shake</textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">M13</span><span class="qtext">Should recommendations respect preference signals you've given in past sessions?</span></div>
+      <div class="opts">E.g., "I'm sick of chicken this week" → avoid chicken recipes for a few days.<ul>
+        <li>(a) Yes — note this in a "preferences" memory.</li>
+        <li>(b) No — assume each day is fresh.</li>
+        <li>(c) Yes, but only within the same day.</li>
+      </ul></div>
+      <textarea class="ans" data-id="M13">keep it simple, each day is different. </textarea>
+    </div>
+
+    <h3 class="sub-heading">Corrections &amp; edge cases</h3>
+
+    <div class="q"><div class="qhead"><span class="qid">M14</span><span class="qtext">"Actually that was lunch, not breakfast" — Claude should:</span></div>
+      <div class="opts"><ul>
+        <li>(a) Patch the most recent meal silently.</li>
+        <li>(b) Patch + confirm: "moved to lunch."</li>
+        <li>(c) Show the meal first, then patch.</li>
+      </ul></div>
+      <textarea class="ans" data-id="M14">a</textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">M15</span><span class="qtext">"Scrap that, I'm not eating it" — V0 has no delete. What's the right behavior?</span></div>
+      <div class="opts"><ul>
+        <li>(a) Add delete to V0 (override the brief).</li>
+        <li>(b) <code>update_meal</code> to mark it as <code>discarded: true</code> (soft delete).</li>
+        <li>(c) Tell user: "no delete in V0, want me to zero out the macros?"</li>
+      </ul></div>
+      <textarea class="ans" data-id="M15">c</textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">M16</span><span class="qtext">Logging at 1am (4am rollover applies → counts as yesterday). Should Claude <strong>say so</strong> when it logs?</span></div>
+      <div class="opts"><ul>
+        <li>(a) Yes always: "Logged to Saturday."</li>
+        <li>(b) Only if it would be confusing.</li>
+        <li>(c) No, just log.</li>
+      </ul></div>
+      <textarea class="ans" data-id="M16">c</textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">M17</span><span class="qtext">Anything about meals I haven't asked? (portion size norms, photo logging dreams, restaurant logging, sharing meals with someone…)</span></div>
+      <textarea class="ans" data-id="M17">nothing.</textarea>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 2 — WORKOUT TRACKING ============ -->
+  <section class="s" id="s2" data-section="2">
+    <h2><span class="num">2</span> Workout tracking</h2>
+
+    <h3 class="sub-heading">Triggers</h3>
+
+    <div class="q"><div class="qhead"><span class="qid">W1</span><span class="qtext">Beyond "log X workout", what phrasings should invoke this?</span></div>
+      <div class="opts"><ul>
+        <li>"I trained X"</li><li>"Just did X"</li><li>"Going to bench / cardio / etc."</li><li>"What did I lift last time?"</li><li>Other:</li>
+      </ul></div>
+      <textarea class="ans" data-id="W1">I'm going to Pilates</textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">W2</span><span class="qtext">The 8 workout types in the brief: <code>strength | cardio | swim | walk | mobility | recovery | sport | other</code>. Add, remove, or rename?</span></div>
+      <textarea class="ans" data-id="W2">Mainly strength, Swim and Pilates.</textarea>
+    </div>
+
+    <h3 class="sub-heading">Strength logging</h3>
+
+    <div class="q"><div class="qhead"><span class="qid">W3</span><span class="qtext">Default lifting shorthand to parse — which forms do you actually use?</span></div>
+      <div class="opts"><ul>
+        <li><code>bench 3x8</code> (sets x reps, weight unspecified)</li>
+        <li><code>bench 3x8 @ 185</code> (with weight)</li>
+        <li><code>bench 3x8 @ 185 RPE 8</code> (with RPE)</li>
+        <li><code>bench 185x8, 185x8, 185x6</code> (per-set log when reps drop)</li>
+      </ul></div>
+      <textarea class="ans" data-id="W3">all of these look good.</textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">W4</span><span class="qtext">Beyond <code>reps</code> and <code>weight</code>, which fields should be capturable per set?</span></div>
+      <div class="opts"><ul>
+        <li>RPE (rate of perceived exertion 1-10):</li>
+        <li>Rest time:</li>
+        <li>Tempo (e.g., 3-1-1-0):</li>
+        <li>Notes per set ("dropped 5 lbs", "form broke"):</li>
+        <li>Failure flag:</li>
+        <li>Warmup flag:</li>
+      </ul></div>
+      <textarea class="ans" data-id="W4">just reps and weights for now.</textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">W5</span><span class="qtext">Weight units — lbs or kg, or mixed? Is this stable or should each set support both?</span></div>
+      <textarea class="ans" data-id="W5">Lbs</textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">W6</span><span class="qtext">"Bench" vs "Bench Press" vs "Barbell Bench" vs "DB Bench" — your call:</span></div>
+      <div class="opts"><ul>
+        <li>(a) Match <code>bench</code>, <code>bench press</code>, <code>barbell bench</code> together; DB bench is separate.</li>
+        <li>(b) All separate, exact string match.</li>
+        <li>(c) Claude proposes a canonical name when it's unclear, I confirm.</li>
+      </ul></div>
+      <textarea class="ans" data-id="W6">a</textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">W7</span><span class="qtext">Should V0 track a small <strong>exercise dictionary</strong> (similar to recipes/foods) so canonical names are stable? Or keep it freeform per session?</span></div>
+      <textarea class="ans" data-id="W7">Good idea, For strenght only care about Bench Press, Squats, Deadlifts, shoulder press. Tracking these. </textarea>
+    </div>
+
+    <h3 class="sub-heading">Progressive overload behavior</h3>
+
+    <div class="q"><div class="qhead"><span class="qid">W8</span><span class="qtext">When you log a known exercise (e.g., bench), Claude should automatically:</span></div>
+      <div class="opts"><ul>
+        <li>(a) Pull last performance BEFORE logging and reference it: "last bench was 3x8 @ 185 — going for 190?"</li>
+        <li>(b) Just log, then surface the comparison after: "Logged. Last time: 3x8 @ 185 — you went up 5lbs."</li>
+        <li>(c) Don't surface unless I ask.</li>
+      </ul></div>
+      <textarea class="ans" data-id="W8">a. </textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">W9</span><span class="qtext">Progressive overload <strong>suggestions</strong> — how aggressive?</span></div>
+      <div class="opts"><ul>
+        <li>(a) Don't suggest, just show last performance.</li>
+        <li>(b) "+5 lbs" suggestion when last session hit all reps cleanly.</li>
+        <li>(c) Full suggestion: "+5 lbs, drop a rep" or "stay, hit RPE 7."</li>
+      </ul></div>
+      <textarea class="ans" data-id="W9">a</textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">W10</span><span class="qtext">If you missed reps last session, should Claude suggest <strong>staying</strong> vs progressing?</span></div>
+      <div class="opts"><ul>
+        <li>(a) Yes, explicit deload/stay recommendation.</li>
+        <li>(b) Just surface the miss, let me decide.</li>
+        <li>(c) Don't track misses specially.</li>
+      </ul></div>
+      <textarea class="ans" data-id="W10">a</textarea>
+    </div>
+
+    <h3 class="sub-heading">Non-strength workouts</h3>
+
+    <div class="q"><div class="qhead"><span class="qid">W11</span><span class="qtext">Cardio — what fields matter to you?</span></div>
+      <div class="opts"><ul>
+        <li>duration_min:</li><li>distance_km/mi:</li><li>avg_hr:</li><li>max_hr:</li><li>pace:</li><li>perceived_effort:</li>
+      </ul></div>
+      <textarea class="ans" data-id="W11">I am not doing any of this.</textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">W12</span><span class="qtext">Swim — separate fields beyond cardio? (Strokes, technique notes, drill set, distance per stroke…)</span></div>
+      <textarea class="ans" data-id="W12">For Swim, I want to track, num of laps with flaps, num of flaps without flaps. </textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">W13</span><span class="qtext">Walk — log as workout, or skip walks under N minutes? What's the floor?</span></div>
+      <textarea class="ans" data-id="W13">we should automatically getting number of steps.</textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">W14</span><span class="qtext">"Mobility" and "Recovery" — examples in your world? Just <code>raw_text</code> or detail fields?</span></div>
+      <textarea class="ans" data-id="W14">not needed</textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">W15</span><span class="qtext">Sport (basketball, climbing, etc.) — what to capture?</span></div>
+      <textarea class="ans" data-id="W15">not needed.</textarea>
+    </div>
+
+    <h3 class="sub-heading">Cadence &amp; meta</h3>
+
+    <div class="q"><div class="qhead"><span class="qid">W16</span><span class="qtext">Should Claude surface weekly cadence proactively?</span></div>
+      <div class="opts"><ul>
+        <li>"You've trained 3x this week."</li>
+        <li>"Haven't trained in 4 days — anything you want to plan?"</li>
+        <li>(a) Yes, both, proactively at log time.</li>
+        <li>(b) Only when I ask "how's my week."</li>
+        <li>(c) Skip — weekly review handles this.</li>
+      </ul></div>
+      <textarea class="ans" data-id="W16">yes, it should feature the number of times trained, if there was progressive overload on how many days.</textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">W17</span><span class="qtext">Minimum viable log: "I trained today" with zero details. Acceptable?</span></div>
+      <div class="opts"><ul>
+        <li>(a) Yes — store as <code>type: other</code>, raw_text only.</li>
+        <li>(b) Push for at least the type ("strength? cardio? walk?")</li>
+        <li>(c) Push for type + duration.</li>
+      </ul></div>
+      <textarea class="ans" data-id="W17">No, ask for numbers/</textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">W18</span><span class="qtext">Anything else about workouts? (PRs, deload weeks, splits, current program, etc.)</span></div>
+      <textarea class="ans" data-id="W18">It is okay to say something like that I missed the workout today.</textarea>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 3 — MORNING RITUAL ============ -->
+  <section class="s" id="s3" data-section="3">
+    <h2><span class="num">3</span> Morning ritual</h2>
+
+    <h3 class="sub-heading">Triggers &amp; timing</h3>
+
+    <div class="q"><div class="qhead"><span class="qid">R1</span><span class="qtext">"Run morning ritual" obviously triggers. What else?</span></div>
+      <div class="opts"><ul>
+        <li>"Morning check-in"</li><li>"Start the day"</li><li>"What's the plan today?" (or is that day planning?)</li><li>Just "morning"?</li>
+      </ul></div>
+      <textarea class="ans" data-id="R1">yes, all these triggers.</textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">R2</span><span class="qtext">Is there a <strong>time window</strong> for "morning"?</span></div>
+      <div class="opts"><ul>
+        <li>Hard cutoff (e.g., past noon, no morning ritual):</li>
+        <li>Soft note ("it's late — you sure?"):</li>
+        <li>No restriction:</li>
+      </ul></div>
+      <textarea class="ans" data-id="R2">no restriction</textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">R3</span><span class="qtext">What should happen if you try to run morning ritual a <strong>second time</strong> the same logical day?</span></div>
+      <div class="opts"><ul>
+        <li>(a) Update the existing record (upsert as currently spec'd).</li>
+        <li>(b) Show the existing one + offer to edit specific fields.</li>
+        <li>(c) Refuse — "already done today."</li>
+      </ul></div>
+      <textarea class="ans" data-id="R3">c</textarea>
+    </div>
+
+    <h3 class="sub-heading">Questions in the ritual</h3>
+
+    <div class="q"><div class="qhead"><span class="qid">R4</span><span class="qtext">Current spec fields: energy(1-10), mood, intention, commitments(1-3), constraints. Mark each <code>required | optional | drop</code>:</span></div>
+      <div class="opts"><ul>
+        <li>Energy 1-10:</li>
+        <li>Mood (freeform word/phrase):</li>
+        <li>Intention (single sentence — what matters today):</li>
+        <li>Commitments (1-3 specific things):</li>
+        <li>Constraints (limits/risks for the day):</li>
+      </ul></div>
+      <textarea class="ans" data-id="R4">I want you to follow to create a list of things to do. I want the user to follow this checklist. A Timed checklist, as in every task is timed.
+
+	- Brush
+	- Floss
+	- Puja
+	- Weight Tracking.
+	- Defrost Food
+	- Take your Pills
+	- Hydrate
+	- Read 15 mins</textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">R5</span><span class="qtext">Are there fields you'd ADD to the morning ritual?</span></div>
+      <div class="opts"><ul>
+        <li>Sleep quality (separate from energy)?</li>
+        <li>Body state (sore, tired, fresh)?</li>
+        <li>First action (the one concrete thing to start with)?</li>
+        <li>Gratitude / one good thing?</li>
+        <li>Other:</li>
+      </ul></div>
+      <textarea class="ans" data-id="R5"></textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">R6</span><span class="qtext">Energy scale: 1-10 fine, or do you prefer 1-5 / low-med-high / freeform?</span></div>
+      <textarea class="ans" data-id="R6"></textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">R7</span><span class="qtext">"Mood" — picked from a small list (e.g., flat, anxious, calm, sharp, foggy) or fully freeform?</span></div>
+      <textarea class="ans" data-id="R7"></textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">R8</span><span class="qtext">"Constraints" — give me 2-3 real examples from your last week so I can phrase the question right.</span></div>
+      <div class="opts">E.g., "back-to-back meetings until 3", "low sleep", "training travel day".</div>
+      <textarea class="ans" data-id="R8"></textarea>
+    </div>
+
+    <h3 class="sub-heading">Connections</h3>
+
+    <div class="q"><div class="qhead"><span class="qid">R9</span><span class="qtext">Before asking questions, Claude should:</span></div>
+      <div class="opts"><ul>
+        <li>(a) Read yesterday's evening review + active carry-forwards, surface them.</li>
+        <li>(b) Just ask, skip yesterday-context.</li>
+        <li>(c) Read yesterday's review only if it exists and is recent.</li>
+      </ul></div>
+      <textarea class="ans" data-id="R9"></textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">R10</span><span class="qtext">After the ritual ends, should Claude <strong>offer</strong> to chain into day planning?</span></div>
+      <div class="opts"><ul>
+        <li>(a) Yes, always offer.</li>
+        <li>(b) Only if "commitments" was populated.</li>
+        <li>(c) No — keep ritual separate.</li>
+      </ul></div>
+      <textarea class="ans" data-id="R10"></textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">R11</span><span class="qtext">Does morning ritual feed anything into meal/workout logging that day?</span></div>
+      <div class="opts">E.g., "constraint: low energy → workout intention is mobility only"?<ul>
+        <li>(a) Yes, Claude should reference ritual fields later in the day.</li>
+        <li>(b) Only for the immediate day plan.</li>
+        <li>(c) Ritual is its own thing — siloed.</li>
+      </ul></div>
+      <textarea class="ans" data-id="R11"></textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">R12</span><span class="qtext">Anything else about the morning?</span></div>
+      <textarea class="ans" data-id="R12"></textarea>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 4 — DAY PLANNING ============ -->
+  <section class="s" id="s4" data-section="4">
+    <h2><span class="num">4</span> Day planning</h2>
+
+    <h3 class="sub-heading">Triggers &amp; dependency on ritual</h3>
+
+    <div class="q"><div class="qhead"><span class="qid">P1</span><span class="qtext">Phrasings that should invoke day planning:</span></div>
+      <div class="opts"><ul>
+        <li>"Plan today"</li><li>"Help me plan"</li><li>"What should today look like?"</li><li>"Make a plan"</li><li>Other:</li>
+      </ul></div>
+      <textarea class="ans" data-id="P1"></textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">P2</span><span class="qtext">Can day planning run <strong>without</strong> a morning ritual that day?</span></div>
+      <div class="opts"><ul>
+        <li>(a) Yes, but Claude notes "no ritual logged — want to quickly capture energy + intention first?"</li>
+        <li>(b) Yes silently.</li>
+        <li>(c) No — require ritual first.</li>
+      </ul></div>
+      <textarea class="ans" data-id="P2"></textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">P3</span><span class="qtext">If a plan already exists for today, re-running "plan today" should:</span></div>
+      <div class="opts"><ul>
+        <li>(a) Show the existing plan + ask "what to add/change?"</li>
+        <li>(b) Start fresh — overwrite.</li>
+        <li>(c) Add/append to existing plan.</li>
+      </ul></div>
+      <textarea class="ans" data-id="P3"></textarea>
+    </div>
+
+    <h3 class="sub-heading">Fields</h3>
+
+    <div class="q"><div class="qhead"><span class="qid">P4</span><span class="qtext">Current fields: priorities, time_blocks, tasks, workout_intention, meal_intention, risks. Mark each <code>required | optional | drop</code>:</span></div>
+      <div class="opts"><ul>
+        <li>Priorities (1-3):</li>
+        <li>Time blocks (specific clock times):</li>
+        <li>Tasks (general list):</li>
+        <li>Workout intention:</li>
+        <li>Meal intention:</li>
+        <li>Risks / things that could derail:</li>
+      </ul></div>
+      <textarea class="ans" data-id="P4"></textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">P5</span><span class="qtext">Priorities vs tasks vs commitments (from ritual) — these can overlap. Your model:</span></div>
+      <div class="opts"><ul>
+        <li>(a) Commitments (ritual) = the spiritual top-3. Priorities (plan) = concrete actions for those. Tasks = everything else.</li>
+        <li>(b) Same thing — collapse into one field.</li>
+        <li>(c) Custom — describe:</li>
+      </ul></div>
+      <textarea class="ans" data-id="P5"></textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">P6</span><span class="qtext">"Meal intention" — what does this actually mean to you?</span></div>
+      <div class="opts"><ul>
+        <li>(a) Today's macro target (already in sadhna_goals — redundant).</li>
+        <li>(b) Specific meals planned ("chicken bowl for lunch, light dinner").</li>
+        <li>(c) A protein-or-vibe note ("hit 120g, no junk").</li>
+        <li>(d) Drop the field.</li>
+      </ul></div>
+      <textarea class="ans" data-id="P6"></textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">P7</span><span class="qtext">"Workout intention" — same question:</span></div>
+      <div class="opts"><ul>
+        <li>(a) The workout type ("push day").</li>
+        <li>(b) The full session structure (exercises + targets).</li>
+        <li>(c) An intensity vibe ("hard / easy / mobility").</li>
+        <li>(d) Drop the field.</li>
+      </ul></div>
+      <textarea class="ans" data-id="P7"></textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">P8</span><span class="qtext">"Risks" — give 2-3 real examples from your weeks so I can word it right.</span></div>
+      <textarea class="ans" data-id="P8"></textarea>
+    </div>
+
+    <h3 class="sub-heading">Replanning</h3>
+
+    <div class="q"><div class="qhead"><span class="qid">P9</span><span class="qtext">If the day breaks down at 2pm and you want to replan, is that:</span></div>
+      <div class="opts"><ul>
+        <li>(a) Same day planning skill, re-runs and patches.</li>
+        <li>(b) A new "replan" mini-skill with a different flow.</li>
+        <li>(c) Just talk to Claude, no formal skill.</li>
+      </ul></div>
+      <textarea class="ans" data-id="P9"></textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">P10</span><span class="qtext">Should the plan capture a single <strong>next action</strong> (the one thing to start with)?</span></div>
+      <div class="opts"><ul>
+        <li>(a) Yes, distinct field.</li>
+        <li>(b) Just the first priority.</li>
+        <li>(c) Don't track.</li>
+      </ul></div>
+      <textarea class="ans" data-id="P10"></textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">P11</span><span class="qtext">Anything else about planning?</span></div>
+      <textarea class="ans" data-id="P11"></textarea>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 5 — EVENING REVIEW ============ -->
+  <section class="s" id="s5" data-section="5">
+    <h2><span class="num">5</span> Evening review</h2>
+
+    <h3 class="sub-heading">Triggers &amp; timing</h3>
+
+    <div class="q"><div class="qhead"><span class="qid">E1</span><span class="qtext">Phrasings:</span></div>
+      <div class="opts"><ul>
+        <li>"Close the day"</li><li>"Evening review"</li><li>"Wrap up"</li><li>"Did I do what I planned?"</li><li>Other:</li>
+      </ul></div>
+      <textarea class="ans" data-id="E1"></textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">E2</span><span class="qtext">Time window for evening review?</span></div>
+      <div class="opts"><ul>
+        <li>Earliest hour you'd allow:</li>
+        <li>Hardstop / "it's not evening yet, want a midday check?":</li>
+      </ul></div>
+      <textarea class="ans" data-id="E2"></textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">E3</span><span class="qtext">Running it twice the same day → behavior?</span></div>
+      <div class="opts"><ul>
+        <li>(a) Update existing.</li>
+        <li>(b) Show existing + offer edits.</li>
+        <li>(c) Refuse — "already closed."</li>
+      </ul></div>
+      <textarea class="ans" data-id="E3"></textarea>
+    </div>
+
+    <h3 class="sub-heading">Pre-review summary</h3>
+
+    <div class="q"><div class="qhead"><span class="qid">E4</span><span class="qtext">Before asking questions, Claude should show "here's what I see from today." What goes in that summary?</span></div>
+      <div class="opts"><ul>
+        <li>Morning ritual snapshot:</li>
+        <li>Plan (priorities) snapshot:</li>
+        <li>Meals total (count + macros vs target):</li>
+        <li>Workouts count + key lifts:</li>
+        <li>Notable gaps ("no lunch logged"):</li>
+        <li>Other:</li>
+      </ul></div>
+      <textarea class="ans" data-id="E4"></textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">E5</span><span class="qtext">Should Claude <strong>automatically classify</strong> plan items as done/slipped based on logs?</span></div>
+      <div class="opts">E.g., "workout intention: push day" + a logged push workout → mark done.<ul>
+        <li>(a) Yes, auto-classify, then I confirm.</li>
+        <li>(b) No, just ask me what got done.</li>
+        <li>(c) Auto-classify for workout/meal intention; ask for the rest.</li>
+      </ul></div>
+      <textarea class="ans" data-id="E5"></textarea>
+    </div>
+
+    <h3 class="sub-heading">Questions in the review</h3>
+
+    <div class="q"><div class="qhead"><span class="qid">E6</span><span class="qtext">Current spec: done, slipped, one_sentence, carry_forward, energy_note. Mark each <code>required | optional | drop</code>:</span></div>
+      <div class="opts"><ul>
+        <li>Done:</li>
+        <li>Slipped:</li>
+        <li>One sentence about today:</li>
+        <li>Carry forward:</li>
+        <li>Energy note (end-of-day energy):</li>
+      </ul></div>
+      <textarea class="ans" data-id="E6"></textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">E7</span><span class="qtext">Add anything?</span></div>
+      <div class="opts"><ul>
+        <li>Mood at end of day (separate from energy)?</li>
+        <li>Gratitude / one good thing?</li>
+        <li>Sleep intention for tonight?</li>
+        <li>Tomorrow's first action (preload for morning)?</li>
+        <li>Other:</li>
+      </ul></div>
+      <textarea class="ans" data-id="E7"></textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">E8</span><span class="qtext">"Carry forward" examples from a real recent day:</span></div>
+      <textarea class="ans" data-id="E8"></textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">E9</span><span class="qtext">Should evening review offer to <strong>prep tomorrow</strong> (write tomorrow's day_plan stub)?</span></div>
+      <div class="opts"><ul>
+        <li>(a) Yes, always.</li>
+        <li>(b) Only if there are carry-forward items.</li>
+        <li>(c) No — keep review and tomorrow's plan separate.</li>
+      </ul></div>
+      <textarea class="ans" data-id="E9"></textarea>
+    </div>
+
+    <h3 class="sub-heading">Macro/workout recap</h3>
+
+    <div class="q"><div class="qhead"><span class="qid">E10</span><span class="qtext">Macro recap at end of day: which framing do you want?</span></div>
+      <div class="opts"><ul>
+        <li>(a) "Hit 1820/1850 cal and 118/120g P — clean day."</li>
+        <li>(b) Same numbers, no judgment word.</li>
+        <li>(c) Skip — I'll see it in macros tool if I want.</li>
+      </ul></div>
+      <textarea class="ans" data-id="E10"></textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">E11</span><span class="qtext">Workout recap: should Claude note if you made progress vs last time on key lifts?</span></div>
+      <div class="opts"><ul>
+        <li>(a) Yes, in evening review.</li>
+        <li>(b) Only at weekly review.</li>
+        <li>(c) No.</li>
+      </ul></div>
+      <textarea class="ans" data-id="E11"></textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">E12</span><span class="qtext">Anything else about evening?</span></div>
+      <textarea class="ans" data-id="E12"></textarea>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 6 — WEEKLY REVIEW ============ -->
+  <section class="s" id="s6" data-section="6">
+    <h2><span class="num">6</span> Weekly review</h2>
+
+    <h3 class="sub-heading">Triggers &amp; timing</h3>
+
+    <div class="q"><div class="qhead"><span class="qid">Y1</span><span class="qtext">When does this run?</span></div>
+      <div class="opts"><ul>
+        <li>(a) Always Sunday night, user-initiated.</li>
+        <li>(b) Monday morning, user-initiated, reviewing the week that just ended.</li>
+        <li>(c) Anytime user asks.</li>
+        <li>(d) Auto-prompt on Sunday evening / Monday morning?</li>
+      </ul></div>
+      <textarea class="ans" data-id="Y1"></textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">Y2</span><span class="qtext">Phrasings:</span></div>
+      <div class="opts"><ul>
+        <li>"Weekly review"</li><li>"Review my week"</li><li>"How was last week?"</li><li>"What patterns showed up?"</li><li>Other:</li>
+      </ul></div>
+      <textarea class="ans" data-id="Y2"></textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">Y3</span><span class="qtext">Which week is the default?</span></div>
+      <div class="opts"><ul>
+        <li>(a) The week that just ended (last Monday → Sunday).</li>
+        <li>(b) The current in-progress week.</li>
+        <li>(c) Ask if ambiguous.</li>
+      </ul></div>
+      <textarea class="ans" data-id="Y3"></textarea>
+    </div>
+
+    <h3 class="sub-heading">Pre-review synthesis</h3>
+
+    <div class="q"><div class="qhead"><span class="qid">Y4</span><span class="qtext">Which of these should be <strong>auto-computed</strong> (no question needed)?</span></div>
+      <div class="opts"><ul>
+        <li>Ritual count (days with morning ritual):</li>
+        <li>Plan count (days with a day_plan):</li>
+        <li>Evening review count:</li>
+        <li>Meal log days + average macros:</li>
+        <li>Workout count + breakdown by type:</li>
+        <li>PRs / lifts that progressed:</li>
+        <li>Carry-forward items still unresolved:</li>
+        <li>Sadhna goal hit rate (cal + protein):</li>
+        <li>Other:</li>
+      </ul></div>
+      <textarea class="ans" data-id="Y4"></textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">Y5</span><span class="qtext">Which of these should require <strong>asking the user</strong>?</span></div>
+      <div class="opts"><ul>
+        <li>What worked:</li>
+        <li>What slipped:</li>
+        <li>Energy patterns:</li>
+        <li>Lessons:</li>
+        <li>Next week commitments:</li>
+        <li>Other:</li>
+      </ul></div>
+      <textarea class="ans" data-id="Y5"></textarea>
+    </div>
+
+    <h3 class="sub-heading">Patterns</h3>
+
+    <div class="q"><div class="qhead"><span class="qid">Y6</span><span class="qtext">"Pattern recognition" — what kinds of patterns do you actually want Claude to flag?</span></div>
+      <div class="opts"><ul>
+        <li>"You hit protein 6/7 days but missed cal 4/7 — eating too lean."</li>
+        <li>"Three workouts before 7pm, two after — morning sessions feel different?"</li>
+        <li>"Slipped on lunch on the 3 days you had back-to-back meetings."</li>
+        <li>Vibe-level: "energy lower on no-workout days."</li>
+        <li>Other:</li>
+      </ul></div>
+      <textarea class="ans" data-id="Y6"></textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">Y7</span><span class="qtext">When there's not enough data (sparse week), what's the right behavior?</span></div>
+      <div class="opts"><ul>
+        <li>(a) Run anyway, label sections "not enough data."</li>
+        <li>(b) Refuse: "log a few more days first."</li>
+        <li>(c) Run as a reflection-only session (no data, just user input).</li>
+      </ul></div>
+      <textarea class="ans" data-id="Y7"></textarea>
+    </div>
+
+    <h3 class="sub-heading">Output</h3>
+
+    <div class="q"><div class="qhead"><span class="qid">Y8</span><span class="qtext">"Next week commitments" — how should these influence next week?</span></div>
+      <div class="opts"><ul>
+        <li>(a) Stored, surfaced in next Monday's morning ritual.</li>
+        <li>(b) Stored, surfaced in every morning ritual that week.</li>
+        <li>(c) Stored but not auto-surfaced — only if I ask.</li>
+      </ul></div>
+      <textarea class="ans" data-id="Y8"></textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">Y9</span><span class="qtext">Should weekly review be able to <strong>adjust Sadhna goals</strong>?</span></div>
+      <div class="opts">E.g., "you hit 120g P easily — bump target to 140g?"<ul>
+        <li>(a) Yes, suggest + I confirm.</li>
+        <li>(b) No — goals are set elsewhere, weekly review just reports.</li>
+        <li>(c) Yes, but only suggest after 3+ weeks of data.</li>
+      </ul></div>
+      <textarea class="ans" data-id="Y9"></textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">Y10</span><span class="qtext">Anything else about weekly review?</span></div>
+      <textarea class="ans" data-id="Y10"></textarea>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 7 — FREE-FORM ============ -->
+  <section class="s" id="s7" data-section="7">
+    <h2><span class="num">7</span> Free-form</h2>
+
+    <div class="q"><div class="qhead"><span class="qid">F1</span><span class="qtext">Skills the brief doesn't have but you wish it did?</span></div>
+      <div class="opts">Examples: focus timer, journaling, "vent" mode, weekly meal prep planning, grocery list, sleep log…</div>
+      <textarea class="ans" data-id="F1"></textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">F2</span><span class="qtext">Anything in this questionnaire that felt like the wrong question — i.e., I'm thinking about V0 in a way that misses what you actually want?</span></div>
+      <textarea class="ans" data-id="F2"></textarea>
+    </div>
+
+    <div class="q"><div class="qhead"><span class="qid">F3</span><span class="qtext">One sentence: when V0 is working as intended, what does a typical day feel like?</span></div>
+      <textarea class="ans" data-id="F3"></textarea>
+    </div>
+  </section>
+</main>
+
+<dialog id="export-dlg">
+  <div class="dlg-head">
+    <span class="title">All answers as Markdown</span>
+    <span class="mono" style="color:var(--text-faint);font-size:12px" id="dlg-count"></span>
+  </div>
+  <div class="dlg-body">
+    <textarea id="export-text" readonly></textarea>
+  </div>
+  <div class="dlg-actions">
+    <button id="copy-btn" class="primary">Copy to clipboard</button>
+    <button id="download-btn">Download .md</button>
+    <button onclick="document.getElementById('export-dlg').close()" style="margin-left:auto">Close</button>
+  </div>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'saarthi-v0-interview-v1';
+
+// Question metadata for export — id → { section, sectionTitle, qtext, options }
+// We don't strictly need this; we just rebuild markdown from the DOM.
+
+// Load saved answers from localStorage (overrides initial textarea content)
+function loadSaved() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    document.querySelectorAll('textarea.ans').forEach(ta => {
+      const id = ta.dataset.id;
+      if (Object.prototype.hasOwnProperty.call(data, id)) {
+        ta.value = data[id];
+      }
+    });
+  } catch (e) {
+    console.error('Failed to load saved answers', e);
+  }
+}
+
+// Save all answers to localStorage
+function saveAll() {
+  const data = {};
+  document.querySelectorAll('textarea.ans').forEach(ta => {
+    data[ta.dataset.id] = ta.value;
+  });
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+// Update visual state of a single question
+function updateQState(ta) {
+  const card = ta.closest('.q');
+  if (ta.value.trim()) card.classList.add('answered');
+  else card.classList.remove('answered');
+}
+
+// Update progress counter + TOC counts
+function updateProgress() {
+  const all = document.querySelectorAll('textarea.ans');
+  const total = all.length;
+  let done = 0;
+  const perSection = {};
+  all.forEach(ta => {
+    const section = ta.closest('section.s').dataset.section;
+    perSection[section] = perSection[section] || { done: 0, total: 0 };
+    perSection[section].total++;
+    if (ta.value.trim()) {
+      done++;
+      perSection[section].done++;
+    }
+  });
+  document.getElementById('pct-done').textContent = done;
+  document.getElementById('pct-total').textContent = total;
+  document.querySelectorAll('[data-toc]').forEach(el => {
+    const s = el.dataset.toc;
+    const p = perSection[s];
+    if (p) el.textContent = `${p.done}/${p.total}`;
+  });
+}
+
+// Auto-grow textarea height to content
+function autoGrow(ta) {
+  ta.style.height = 'auto';
+  ta.style.height = Math.max(60, ta.scrollHeight + 2) + 'px';
+}
+
+// Rebuild markdown export from current DOM
+function buildMarkdown() {
+  const lines = ['# Saarthi V0 — Skill Interview (Answers)', ''];
+  document.querySelectorAll('section.s').forEach(sec => {
+    const h2 = sec.querySelector('h2');
+    const num = sec.dataset.section;
+    const title = h2.childNodes[h2.childNodes.length - 1].textContent.trim();
+    lines.push(`## ${num}. ${title}`, '');
+
+    // Walk through children in order
+    sec.querySelectorAll('h3.sub-heading, .q').forEach(node => {
+      if (node.matches('h3.sub-heading')) {
+        lines.push(`### ${node.textContent.trim()}`, '');
+        return;
+      }
+      const id = node.querySelector('.qid').textContent;
+      const qtext = node.querySelector('.qtext').textContent.trim();
+      const ta = node.querySelector('textarea.ans');
+      lines.push(`**${id}.** ${qtext}`);
+      lines.push(`> ${ta.value.replace(/\n/g, '\n> ')}`);
+      lines.push('');
+    });
+  });
+  return lines.join('\n');
+}
+
+// Show toast
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 1800);
+}
+
+// Initial setup
+document.addEventListener('DOMContentLoaded', () => {
+  loadSaved();
+  document.querySelectorAll('textarea.ans').forEach(ta => {
+    autoGrow(ta);
+    updateQState(ta);
+    ta.addEventListener('input', () => {
+      autoGrow(ta);
+      updateQState(ta);
+      saveAll();
+      updateProgress();
+    });
+  });
+  updateProgress();
+
+  // Export button
+  document.getElementById('export-btn').addEventListener('click', () => {
+    const md = buildMarkdown();
+    document.getElementById('export-text').value = md;
+    const all = document.querySelectorAll('textarea.ans');
+    const done = Array.from(all).filter(t => t.value.trim()).length;
+    document.getElementById('dlg-count').textContent = `${done}/${all.length} answered`;
+    document.getElementById('export-dlg').showModal();
+  });
+
+  // Copy button
+  document.getElementById('copy-btn').addEventListener('click', async () => {
+    const txt = document.getElementById('export-text').value;
+    try {
+      await navigator.clipboard.writeText(txt);
+      toast('Copied to clipboard');
+    } catch (e) {
+      // Fallback: select the textarea
+      const ta = document.getElementById('export-text');
+      ta.select();
+      document.execCommand('copy');
+      toast('Copied');
+    }
+  });
+
+  // Download button
+  document.getElementById('download-btn').addEventListener('click', () => {
+    const txt = document.getElementById('export-text').value;
+    const blob = new Blob([txt], { type: 'text/markdown' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'Saarthi-V0-Skill-Interview-Answers.md';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    toast('Downloaded');
+  });
+
+  // Reset button
+  document.getElementById('reset-btn').addEventListener('click', () => {
+    if (!confirm('Clear all answers? This cannot be undone.')) return;
+    localStorage.removeItem(STORAGE_KEY);
+    document.querySelectorAll('textarea.ans').forEach(ta => {
+      ta.value = '';
+      autoGrow(ta);
+      updateQState(ta);
+    });
+    updateProgress();
+    toast('All answers cleared');
+  });
+});
+</script>
+</body>
+</html>
